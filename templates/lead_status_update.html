@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Update Lead Status</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div class="container mx-auto px-4 py-8 max-w-2xl">
+    <!-- flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mb-4">
+          {% for category, message in messages %}
+            <div class="p-3 rounded-md mb-2 text-sm {{ 'bg-red-100 text-red-700' if category == 'error' else 'bg-green-100 text-green-700' }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <a href="{{ url_for('home') }}" class="inline-block mb-4 text-sm text-blue-600 hover:underline">&larr; Back to dashboard</a>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <h1 class="text-2xl font-semibold mb-4">Update Lead Status</h1>
+
+      <div class="mb-4">
+        <p class="text-sm text-gray-600"><strong>Lead:</strong> {{ lead.name }}</p>
+        {% if lead.contact %}
+          <p class="text-sm text-gray-600"><strong>Contact:</strong> {{ lead.contact }}</p>
+        {% endif %}
+        <p class="text-sm text-gray-600"><strong>Assigned to:</strong> {{ lead.sales_rep.name if lead.sales_rep else 'Unassigned' }}</p>
+        <p class="text-sm text-gray-600"><strong>Created:</strong> {{ lead.created_date }}</p>
+      </div>
+
+      <form action="{{ url_for('update_status', lead_id=lead.id) }}" method="post" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Status</label>
+          <select name="status" required class="w-full border rounded px-3 py-2">
+            <option value="new" {% if lead.status=='new' %}selected{% endif %}>New</option>
+            <option value="contacted" {% if lead.status=='contacted' %}selected{% endif %}>Contacted</option>
+            <option value="converted" {% if lead.status=='converted' %}selected{% endif %}>Converted</option>
+            <option value="lost" {% if lead.status=='lost' %}selected{% endif %}>Lost</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Notes (optional)</label>
+          <textarea name="notes" rows="4" placeholder="Add quick note for this change (not persisted unless you implement notes storage)" class="w-full border rounded px-3 py-2"></textarea>
+          <p class="text-xs text-gray-400 mt-1">Notes are not saved unless you add a notes column — included for UX only.</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 focus:outline-none">Update Status</button>
+          <a href="{{ url_for('home') }}" class="text-sm text-gray-600 hover:underline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

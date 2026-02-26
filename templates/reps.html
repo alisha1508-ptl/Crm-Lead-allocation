@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add User - CRM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div class="flex">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gray-900 text-white min-h-screen p-6">
+        <h1 class="text-2xl font-bold mb-8">CRM Panel</h1>
+
+        <nav class="space-y-4">
+            <a href="{{ url_for('home') }}" class="block text-gray-300 hover:text-white">🏠 Dashboard</a>
+            <a href="{{ url_for('reps_page') }}" class="block text-gray-300 hover:text-white">👥 Add Users</a>
+            <a href="{{ url_for('add_lead') }}" class="block text-gray-300 hover:text-white">➕ Add Lead</a>
+            <a href="{{ url_for('last_allocation') }}" class="block text-gray-300 hover:text-white">📌 Last Allocation</a>
+        </nav>
+
+        <footer class="absolute bottom-5 text-gray-500 text-sm">
+            © CRM System • 2025
+        </footer>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-10">
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6">
+                    {% for category, message in messages %}
+                        <div class="p-4 rounded-lg {% if category == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">Add New User</h1>
+
+            <!-- ADD USER FORM -->
+            <form method="post" class="bg-gray-50 p-6 rounded-lg mb-8">
+                <h2 class="text-lg font-semibold text-gray-700 mb-4">Add New Representative</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+                        <input type="text" name="name" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm 
+                               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                               placeholder="Enter representative name">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" name="email"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm 
+                               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                               placeholder="Enter email address">
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition">
+                    Add User
+                </button>
+            </form>
+
+            <!-- USER LIST -->
+            <h2 class="text-lg font-semibold text-gray-700 mb-4">Current Users</h2>
+            <div class="space-y-4">
+
+                {% for rep in reps|sort(attribute='id', reverse=True) %}
+                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-3">
+                            <span class="font-medium text-gray-900 text-lg">{{ rep.name }}</span>
+                            <span class="px-2 py-1 text-xs rounded-full 
+                                {% if rep.active %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                                {{ "Active" if rep.active else "Inactive" }}
+                            </span>
+                        </div>
+
+                        <p class="text-gray-600 text-sm mt-1">{{ rep.email or "No email provided" }}</p>
+
+                        <p class="text-gray-500 text-sm mt-2">
+                            <span class="font-medium">Leads Assigned:</span> {{ rep.leads|length }}
+                        </p>
+                    </div>
+
+                    <form method="post" action="{{ url_for('toggle_rep', rep_id=rep.id) }}">
+                        <button type="submit"
+                                class="{% if rep.active %}bg-yellow-500 hover:bg-yellow-600{% else %}bg-green-500 hover:bg-green-600{% endif %} 
+                                text-white px-4 py-2 rounded">
+                            {{ "Deactivate" if rep.active else "Activate" }}
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="text-center py-12 text-gray-500 bg-gray-50 rounded-lg">
+                    <svg class="w-12 h-12 mx-auto text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
+                    </svg>
+                    <p class="mt-4 text-lg">No representatives yet.</p>
+                    <p class="text-sm mt-2">Add your first representative using the form above.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>
